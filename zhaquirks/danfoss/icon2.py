@@ -316,7 +316,10 @@ builder = (
 
 for zone in ZONE_ENDPOINTS:
     builder = (
-        builder.binary_sensor(
+        # Each zone gets its own sub-device, so it can be named and put in an area.
+        # ZHA only creates the sub-devices of zones that exist on the controller.
+        builder.child_device(str(zone), endpoint_id=zone, fallback_name=f"Zone {zone}")
+        .binary_sensor(
             DanfossIcon2ThermostatCluster.AttributeDefs.output_status.name,
             DanfossIcon2ThermostatCluster.cluster_id,
             endpoint_id=zone,
@@ -350,6 +353,8 @@ for zone in ZONE_ENDPOINTS:
             unit=PERCENTAGE,
             # Not reported either, so read it on startup
             attribute_initialized_from_cache=False,
+            # PowerConfiguration is a device-level cluster, so assign it explicitly
+            child_device_id=str(zone),
             fallback_name="Battery",
         )
     )
